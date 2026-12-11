@@ -1,8 +1,8 @@
-# Bose Wired KeyFix
+# Xiaomi HyperOS USB-C Headset Key Fix
 
-恢复 Bose Noise Cancelling Wired Earbuds（USB-C 直插）在小米 HyperOS 上的线控切歌功能。实测设备为小米 17 Ultra（`25128PNA1C`），HyperOS `OS4.0.9.0.XPACNXM`，Android 17。
+修复小米 HyperOS 将 USB-C 耳机切歌键识别为音量键的问题。此版本支持 Bose Noise Cancelling Wired Earbuds（USB-C 直插）。实测设备为小米 17 Ultra（`25128PNA1C`），HyperOS `OS4.0.9.0.XPACNXM`，Android 17。
 
-Fixes next/previous track controls for Bose Noise Cancelling Wired Earbuds on Xiaomi HyperOS. The module requires root and supports ARM64 Android devices.
+Fixes incorrect USB-C headset key mapping on Xiaomi HyperOS for Bose Noise Cancelling Wired Earbuds. The module requires root and supports ARM64 Android devices.
 
 ## 安装
 
@@ -10,7 +10,7 @@ Fixes next/previous track controls for Bose Noise Cancelling Wired Earbuds on Xi
 2. 在 Magisk 或 KernelSU 管理器中从本地安装 ZIP，然后重启。
 3. 插上 Bose 耳机，确认中键单击播放／暂停、双击下一曲、三击上一曲，线控 `+`、`−` 调节音量。
 
-上述五项操作均在小米 17 Ultra 上用 KernelSU root 权限临时运行模块程序时通过实测。Magisk 使用同一安装格式，Magisk 本机运行和安装后开机流程尚未实测。需要停用时，在管理器中禁用或卸载模块后重启。
+上述五项操作在小米 17 Ultra 上通过了临时运行测试，用户也已确认通过 KernelSU 刷入后可用。Magisk 使用同一安装格式，尚未实机验证。需要停用时，在管理器中禁用或卸载模块后重启。
 
 ## 工作原理
 

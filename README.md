@@ -10,7 +10,7 @@ This module restores next and previous track controls for USB-C headsets on Xiao
 2. 在 Magisk 或 KernelSU 管理器中选择本地 ZIP 安装，然后重启。
 3. 按耳机线控双击中键切换下一曲，三击中键切换上一曲。单击中键控制播放／暂停，线控音量键调节音量。
 
-实测设备为小米 17 Ultra（`25128PNA1C`）、HyperOS `OS4.0.9.0.XPACNXM`、Android 17。KernelSU 刷入模块并重启后，Bose Noise Cancelling Wired Earbuds 双击下一曲、三击上一曲、单击播放／暂停及线控音量键均正常。
+实测环境：小米 17 Ultra（`25128PNA1C`）、Bose Noise Cancelling Wired Earbuds（USB-C）、HyperOS `OS4.0.9.0.XPACNXM`、Android 17。KernelSU 刷入模块并重启后，双击下一曲、三击上一曲、单击播放／暂停及线控音量键均正常。
 
 ## 工作原理
 

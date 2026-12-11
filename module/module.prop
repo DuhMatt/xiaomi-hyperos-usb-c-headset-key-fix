@@ -1,0 +1,6 @@
+id=bose_wired_keyfix
+name=Bose Wired Earbuds Track Key Fix
+version=v1.0.0
+versionCode=100
+author=Codex
+description=Restores next/previous track on Bose Noise Cancelling Wired Earbuds USB-C on Xiaomi HyperOS 4. ARM64. Preserves other remote buttons.

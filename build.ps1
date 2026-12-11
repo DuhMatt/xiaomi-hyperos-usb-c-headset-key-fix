@@ -5,12 +5,12 @@ $moduleDir = Join-Path $PSScriptRoot 'module'
 $buildDir = Join-Path $PSScriptRoot '.build'
 $distDir = Join-Path $PSScriptRoot 'dist'
 $versionLine = Get-Content (Join-Path $moduleDir 'module.prop') | Where-Object { $_ -match '^version=v[0-9]+\.[0-9]+\.[0-9]+$' }
-if (-not $versionLine) { throw 'module.prop must declare a version in the form v1.0.0' }
+if (-not $versionLine) { throw 'module.prop must declare a version such as v1.0.0' }
 $version = $versionLine.Substring('version='.Length)
 New-Item -ItemType Directory -Force -Path $buildDir, $distDir | Out-Null
 $binary = Join-Path $buildDir ([IO.Path]::GetRandomFileName())
 $temporaryZip = Join-Path $distDir ([IO.Path]::GetRandomFileName())
-$outputZip = Join-Path $distDir "Bose-Wired-KeyFix-$version.zip"
+$outputZip = Join-Path $distDir "Xiaomi-HyperOS-USB-C-Headset-Key-Fix-$version.zip"
 
 $goEnvironment = @{ GOOS = 'linux'; GOARCH = 'arm64'; CGO_ENABLED = '0' }
 $previousEnvironment = @{}

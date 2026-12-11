@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -15,11 +17,8 @@ import (
 )
 
 const (
-	boseName    = "Bose Corporation Bose Noise Cancelling Wired Earbuds"
-	boseVendor  = 0x05a7
-	boseProduct = 0x4101
-	busUSB      = 0x03
-	busVirtual  = 0x06
+	busUSB     = 0x03
+	busVirtual = 0x06
 
 	eventSync   = 0
 	eventKey    = 1
@@ -52,24 +51,53 @@ func ioctl(fd int, request, arg uintptr) error {
 
 func readRequest(number, size uintptr) uintptr { return 0x80004500 | size<<16 | number }
 
-func isBose(fd int) bool {
-	var id [4]uint16
-	if ioctl(fd, evGetID, uintptr(unsafe.Pointer(&id[0]))) != nil ||
-		id[0] != busUSB || id[1] != boseVendor || id[2] != boseProduct {
+func hasTrackKeys(fd int) bool {
+	var keys [(keyMax + 1) / 8]byte
+	if ioctl(fd, readRequest(0x20+eventKey, uintptr(len(keys))), uintptr(unsafe.Pointer(&keys[0]))) != nil {
 		return false
 	}
-	var name [128]byte
-	return ioctl(fd, readRequest(6, uintptr(len(name))), uintptr(unsafe.Pointer(&name[0]))) == nil &&
-		strings.TrimRight(string(name[:]), "\x00") == boseName
+	return keys[keyNext/8]&(1<<(keyNext%8)) != 0 && keys[keyPrevious/8]&(1<<(keyPrevious%8)) != 0
+}
+
+func hasAudioInterface(devicePath string) bool {
+	interfaces, err := filepath.Glob(filepath.Join(devicePath, filepath.Base(devicePath)+":*"))
+	if err != nil {
+		return false
+	}
+	for _, interfacePath := range interfaces {
+		classBytes, err := os.ReadFile(filepath.Join(interfacePath, "bInterfaceClass"))
+		if err != nil {
+			continue
+		}
+		class, err := strconv.ParseUint(strings.TrimSpace(string(classBytes)), 16, 8)
+		if err == nil && class == 0x01 {
+			return true
+		}
+	}
+	return false
+}
+
+func isUSBHeadsetControl(fd int, eventPath string) bool {
+	var id [4]uint16
+	if ioctl(fd, evGetID, uintptr(unsafe.Pointer(&id[0]))) != nil || id[0] != busUSB || !hasTrackKeys(fd) {
+		return false
+	}
+	devicePath, err := filepath.EvalSymlinks(filepath.Join("/sys/class/input", filepath.Base(eventPath), "device"))
+	if err != nil {
+		return false
+	}
+	for currentPath := devicePath; currentPath != "/"; currentPath = filepath.Dir(currentPath) {
+		if _, err := os.Stat(filepath.Join(currentPath, "idVendor")); err == nil {
+			return hasAudioInterface(currentPath)
+		}
+	}
+	return false
 }
 
 func openMirror(source int) (int, error) {
 	var keys [(keyMax + 1) / 8]byte
 	if err := ioctl(source, readRequest(0x20+eventKey, uintptr(len(keys))), uintptr(unsafe.Pointer(&keys[0]))); err != nil {
 		return -1, err
-	}
-	if keys[keyNext/8]&(1<<(keyNext%8)) == 0 || keys[keyPrevious/8]&(1<<(keyPrevious%8)) == 0 {
-		return -1, errors.New("device does not expose both track keys")
 	}
 	fd, err := syscall.Open("/dev/uinput", syscall.O_WRONLY|syscall.O_CLOEXEC, 0)
 	if err != nil {
@@ -99,7 +127,7 @@ func openMirror(source int) (int, error) {
 	}
 	var setup [92]byte // struct uinput_setup.
 	binary.LittleEndian.PutUint16(setup[:], busVirtual)
-	copy(setup[8:88], "Bose Wired KeyFix")
+	copy(setup[8:88], "HyperOS Headset Key Fix")
 	if err := ioctl(fd, uiSetup, uintptr(unsafe.Pointer(&setup[0]))); err != nil {
 		return -1, err
 	}
@@ -219,7 +247,7 @@ func bridge(source int, path string) error {
 		return err
 	}
 	if err := ioctl(source, evGrab, 1); err != nil {
-		return fmt.Errorf("grab Bose remote: %w", err)
+		return fmt.Errorf("grab USB headset controls: %w", err)
 	}
 	defer ioctl(source, evGrab, 0)
 	log.Printf("handling %s", path)
@@ -234,7 +262,7 @@ func main() {
 			if err != nil {
 				continue
 			}
-			if isBose(fd) {
+			if isUSBHeadsetControl(fd, path) {
 				if err := bridge(fd, path); err != syscall.ENODEV {
 					log.Printf("%s: %v", path, err)
 				}

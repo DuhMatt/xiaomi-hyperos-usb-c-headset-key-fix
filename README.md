@@ -1,22 +1,20 @@
 # Xiaomi HyperOS USB-C Headset Key Fix
 
-修复小米 HyperOS 将 USB-C 耳机切歌键识别为音量键的问题。此版本支持 Bose Noise Cancelling Wired Earbuds（USB-C 直插）。实测设备为小米 17 Ultra（`25128PNA1C`），HyperOS `OS4.0.9.0.XPACNXM`，Android 17。
+我制作这个模块来修复 Xiaomi HyperOS 把 USB-C 耳机的下一曲和上一曲按键识别成音量键的问题。模块按 USB 音频接口和线控的按键事件识别耳机，支持提供 `KEY_NEXTSONG`（163）和 `KEY_PREVIOUSSONG`（165）的 USB-C 耳机线控。
 
-Fixes incorrect USB-C headset key mapping on Xiaomi HyperOS for Bose Noise Cancelling Wired Earbuds. The module requires root and supports ARM64 Android devices.
+I built this module to restore next and previous track controls for USB-C headsets on Xiaomi HyperOS. It detects USB audio devices whose inline controls provide `KEY_NEXTSONG` (163) and `KEY_PREVIOUSSONG` (165).
 
 ## 安装
 
-1. 从 [Releases](https://github.com/DuhMatt/bose-wired-keyfix/releases/latest) 下载 `Bose-Wired-KeyFix-v*.zip`。
-2. 在 Magisk 或 KernelSU 管理器中从本地安装 ZIP，然后重启。
-3. 插上 Bose 耳机，确认中键单击播放／暂停、双击下一曲、三击上一曲，线控 `+`、`−` 调节音量。
+1. 从 [Releases](https://github.com/DuhMatt/xiaomi-hyperos-usb-c-headset-key-fix/releases/latest) 下载 `Xiaomi-HyperOS-USB-C-Headset-Key-Fix-v*.zip`。
+2. 在 Magisk 或 KernelSU 管理器中选择本地 ZIP 安装，然后重启。
+3. 按耳机线控双击中键切换下一曲，三击中键切换上一曲。单击中键控制播放／暂停，线控音量键调节音量。
 
-上述五项操作在小米 17 Ultra 上通过了临时运行测试，用户也已确认通过 KernelSU 刷入后可用。Magisk 使用同一安装格式，尚未实机验证。需要停用时，在管理器中禁用或卸载模块后重启。
+我在小米 17 Ultra（`25128PNA1C`）、HyperOS `OS4.0.9.0.XPACNXM`、Android 17 上用 KernelSU 刷入模块并重启，确认 Bose Noise Cancelling Wired Earbuds 的双击下一曲、三击上一曲、单击播放／暂停和音量键都能正常使用。
 
 ## 工作原理
 
-在实测机型上，Linux 输入设备能正确收到 `KEY_NEXTSONG`（163）和 `KEY_PREVIOUSSONG`（165），HyperOS 分发时把它们分别变成了音量减和音量加。实体音量键使用不同的扫描码 `114`、`115`。
-
-模块仅匹配 USB VID:PID `05a7:4101` 且名称与该款 Bose 耳机一致的输入设备。服务通过 evdev 捕获该耳机的线控事件，用 Android 的 `cmd media_session dispatch` 发送切歌指令，并用 uinput 转发其余按键。此模块直接在后台运行，无需挂载系统文件。
+模块查找同时满足这些条件的输入设备：来自 USB 总线、所属 USB 设备提供 USB Audio Class 接口、线控输入提供按键代码 163 和 165。模块接管该线控，把 163 和 165 分别发送为下一曲和上一曲，并把其余线控按键转发给系统。
 
 ## 从源码构建
 
